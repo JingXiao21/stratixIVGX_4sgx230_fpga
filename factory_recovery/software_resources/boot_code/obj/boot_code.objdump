@@ -1,0 +1,151 @@
+
+./obj/boot_code.elf:     file format elf32-littlenios2
+
+Disassembly of section .text:
+
+00000000 <_start>:
+_start:
+main:
+
+  // Clear the CPU's status-register, thereby disabling interrupts.
+  wrctl   status, zero
+   0:	0001703a 	wrctl	status,zero
+
+
+  // Flush the instruction cache.
+  movhi   counter,%hi(0x10000)
+   4:	01800074 	movhi	r6,1
+
+00000008 <cache_flush_loop>:
+cache_flush_loop:
+  initi   counter
+   8:	3001483a 	initi	r6
+  addi    counter, counter,-32
+   c:	31bff804 	addi	r6,r6,-32
+  bne     counter, zero, cache_flush_loop
+  10:	303ffd1e 	bne	r6,zero,8 <cache_flush_loop>
+
+  // Flush the pipeline
+  flushp
+  14:	0000203a 	flushp
+  
+  // Get our flash base address 
+  // movia uses the linker address, not neccessarily the REAL address, 
+  // so we'll use a combination of nextpc and movia
+  nextpc  temp_data
+  18:	0010e03a 	nextpc	r8
+
+0000001c <current_code_offset>:
+  1c:	01800034 	movhi	r6,0
+current_code_offset:  
+  movia   counter, current_code_offset
+  20:	31800704 	addi	r6,r6,28
+  sub     flash_base, temp_data, counter 
+  24:	4197c83a 	sub	r11,r8,r6
+
+  // Load up the address of the sw application
+  movhi   flash_ptr, %hi(SW_APP_CODE)
+  28:	0080a0b4 	movhi	r2,642
+  ori     flash_ptr, flash_ptr, %lo(SW_APP_CODE)
+  2c:	1080a0b4 	orhi	r2,r2,642
+  add     flash_ptr, flash_ptr, flash_base
+  30:	12c5883a 	add	r2,r2,r11
+
+  callr   flash_ptr
+  34:	103ee83a 	callr	r2
+
+00000038 <loop_forever>:
+
+ // This is where we end up if the application ever returns.
+loop_forever:
+  br      loop_forever
+  38:	003fff06 	br	38 <loop_forever>
+Disassembly of section .debug_aranges:
+
+00000000 <.debug_aranges>:
+   0:	0000001c 	xori	zero,zero,0
+   4:	00000002 	0x2
+   8:	00040000 	call	4000 <__bss_start+0x3fc4>
+	...
+  14:	0000003c 	xorhi	zero,zero,0
+	...
+Disassembly of section .debug_info:
+
+00000000 <.debug_info>:
+   0:	000000bc 	xorhi	zero,zero,2
+   4:	00000002 	0x2
+   8:	01040000 	call	104000 <_gp+0xfbfd0>
+	...
+  14:	0000003c 	xorhi	zero,zero,0
+  18:	746f6f62 	0x746f6f62
+  1c:	646f635f 	ldl	r17,-17011(r12)
+  20:	00732e65 	stbio	at,-13127(zero)
+  24:	6779632f 	ldhio	ea,-6772(r12)
+  28:	76697264 	muli	bt,r14,-23095
+  2c:	2f632f65 	stbio	ea,-29507(r5)
+  30:	5f737663 	ldbuio	ea,-12839(r11)
+  34:	646e6173 	initd	-18043(r12)
+  38:	2f786f62 	0x2f786f62
+  3c:	72616f62 	0x72616f62
+  40:	732f7364 	muli	r12,r14,-16947
+  44:	74617274 	orhi	r17,r14,34249
+  48:	2f347869 	0x2f347869
+  4c:	61727473 	initd	-13871(r12)
+  50:	34786974 	orhi	r17,r6,57765
+  54:	5f78675f 	ldl	ea,-7779(r11)
+  58:	65696370 	cmpltui	r21,r12,42381
+  5c:	646c702f 	ldhio	r17,-20032(r12)
+  60:	7075622f 	ldhio	at,-10872(r14)
+  64:	7274732f 	ldhio	r9,-11828(r14)
+  68:	78697461 	0x78697461
+  6c:	58475649 	0x58475649
+  70:	6773345f 	ldl	ea,-13103(r12)
+  74:	30333278 	0x30333278
+  78:	645f7365 	stbio	r17,32205(r12)
+  7c:	625f7665 	stbio	r9,32217(r12)
+  80:	732f7075 	stwio	r12,-16959(r14)
+  84:	7774666f 	ldhio	ea,-11879(r14)
+  88:	5f657261 	0x5f657261
+  8c:	6d617865 	stbio	r21,-31263(r13)
+  90:	73656c70 	cmpltui	r13,r14,38321
+  94:	666f732f 	ldhio	bt,-16948(r12)
+  98:	72617774 	orhi	r9,r14,34269
+  9c:	65725f65 	stbio	r21,-13955(r12)
+  a0:	72756f73 	initd	-10819(r14)
+  a4:	2f736563 	ldbuio	ea,-12907(r5)
+  a8:	746f6f62 	0x746f6f62
+  ac:	646f635f 	ldl	r17,-17011(r12)
+  b0:	4e470065 	stbio	bt,7169(r9)
+  b4:	53412055 	stw	r13,1153(r10)
+  b8:	312e3220 	cmpeqi	r4,r6,-18232
+  bc:	80010035 	stwio	zero,1024(r16)
+Disassembly of section .debug_abbrev:
+
+00000000 <.debug_abbrev>:
+   0:	10001101 	jmpi	1000110 <_gp+0xff80e0>
+   4:	12011106 	br	44c <__bss_start+0x410>
+   8:	1b080301 	jmpi	1b08030 <_gp+0x1b00000>
+   c:	13082508 	cmpgei	r12,r2,8340
+  10:	00000005 	stb	zero,0(zero)
+Disassembly of section .debug_line:
+
+00000000 <.debug_line>:
+   0:	00000041 	jmpi	4 <_start+0x4>
+   4:	001f0002 	0x1f0002
+   8:	01010000 	call	101000 <_gp+0xf8fd0>
+   c:	000a0efb 	flushd	10299(zero)
+  10:	01010101 	jmpi	101010 <_gp+0xf8fe0>
+  14:	01000000 	call	100000 <_gp+0xf7fd0>
+  18:	6f6f6200 	call	6f6f620 <_gp+0x6f675f0>
+  1c:	6f635f74 	orhi	ea,r13,36221
+  20:	732e6564 	muli	r12,r14,-18027
+  24:	00000000 	call	0 <_start>
+  28:	02050000 	call	205000 <_gp+0x1fcfd0>
+  2c:	00000000 	call	0 <_start>
+  30:	4b013803 	ldbu	r12,1248(r9)
+  34:	4a484849 	0x4a484849
+  38:	4a48814c 	andi	r9,r9,8709
+  3c:	4b494848 	cmpgei	r13,r9,9505
+  40:	01000402 	0x1000402
+  44:	Address 0x44 is out of bounds.
+

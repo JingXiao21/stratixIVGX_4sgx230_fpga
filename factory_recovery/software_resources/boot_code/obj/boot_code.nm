@@ -1,0 +1,11 @@
+         U end_of_boot_copier
+00000000 T _start
+00000000 T main
+00000000 T reset
+00000008 t cache_flush_loop
+0000001c t current_code_offset
+00000038 t loop_forever
+0000003c A __bss_start
+0000003c A _edata
+0000003c A _end
+00008030 A _gp
